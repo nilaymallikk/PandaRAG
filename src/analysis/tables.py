@@ -47,7 +47,12 @@ def per_question_type() -> list[dict[str, Any]]:
     for system, dataset in loaders.available():
         records = loaders.load(system, dataset)
         for question_type in QUESTION_TYPES:
-            subset = [row for row in records if row.get("semantic_type") == question_type]
+            subset = [
+                row
+                for row in records
+                if (row.get("semantic_type") or (row.get("pandarag_v2") or {}).get("semantic_type"))
+                == question_type
+            ]
             if not subset:
                 continue
             rows.append(

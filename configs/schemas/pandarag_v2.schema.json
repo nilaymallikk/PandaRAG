@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "required": ["schema", "budget", "evb", "accounting", "parameter_provenance"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"type": "string", "enum": ["pandarag_v2"]},
+    "budget": {
+      "type": "object",
+      "required": [
+        "max_additional_hops",
+        "hop_bm25_top_k",
+        "hop_dense_top_k",
+        "hop_top_k",
+        "max_cumulative_unique_documents",
+        "max_total_retriever_executions",
+        "max_generator_context_tokens"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_additional_hops": {"type": "integer", "minimum": 0, "maximum": 4},
+        "hop_bm25_top_k": {"type": "integer", "minimum": 1, "maximum": 20},
+        "hop_dense_top_k": {"type": "integer", "minimum": 1, "maximum": 20},
+        "hop_top_k": {"type": "integer", "minimum": 1, "maximum": 10},
+        "max_cumulative_unique_documents": {"type": "integer", "minimum": 5, "maximum": 40},
+        "max_total_retriever_executions": {"type": "integer", "minimum": 2, "maximum": 20},
+        "max_generator_context_tokens": {"type": "integer", "minimum": 500, "maximum": 8000}
+      }
+    },
+    "evb": {
+      "type": "object",
+      "required": ["prompt_version", "temperature", "doc_char_limit", "max_output_tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "prompt_version": {"type": "string"},
+        "temperature": {"type": "number", "minimum": 0.0, "maximum": 0.0},
+        "doc_char_limit": {"type": "integer", "minimum": 200, "maximum": 3000},
+        "max_output_tokens": {"type": "integer", "minimum": 200, "maximum": 1500}
+      }
+    },
+    "accounting": {
+      "type": "object",
+      "required": ["auxiliary_cost_tracked_separately", "headline_tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "auxiliary_cost_tracked_separately": {"type": "boolean", "enum": [true]},
+        "headline_tokens": {"type": "string", "enum": ["generation_only"]}
+      }
+    },
+    "parameter_provenance": {"type": "object"}
+  }
+}

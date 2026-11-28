@@ -147,7 +147,7 @@ def build_record(
         "from_cache": usage.live_calls == 0 and usage.llm_calls > 0,
         "timestamp_utc": utc_now(),
     }
-    for key in ("sac_rag", "pandarag", "baseline"):
+    for key in ("sac_rag", "pandarag", "pandarag_v2", "baseline"):
         if key in payload:
             record[key] = payload[key]
     return record

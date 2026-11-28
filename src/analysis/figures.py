@@ -29,6 +29,7 @@ PALETTE = {
     "P4": "#f59e0b",
     "P5": "#b45309",
     "P6": "#7c3aed",
+    "P7": "#dc2626",
 }
 BACKGROUND = "#ffffff"
 INK = "#111827"
@@ -893,11 +894,150 @@ def build_all(systems: Sequence[str] | None = None) -> list[Path]:
                 ),
             )
         )
+
+    # 11. Bridge-hop retrieval completeness (all-gold@stop) — P4/P5/P6 vs P7
+    if "P7" in present:
+        compare_sys = [s for s in ("P4", "P5", "P6", "P7") if s in present]
+        series_ag = []
+        for s in compare_sys:
+            vals = []
+            for d in datasets:
+                recs = loaders.load(s, d)
+                if not recs:
+                    vals.append(None)
+                    continue
+                vals.append(
+                    round(
+                        mean(
+                            1.0
+                            if set(r.get("gold_document_ids") or ()).issubset(
+                                {doc["doc_id"] for doc in (r.get("retrieved_documents") or ())}
+                            )
+                            else 0.0
+                            for r in recs
+                        ),
+                        4,
+                    )
+                )
+            series_ag.append({"label": name(s), "values": vals, "color": PALETTE.get(s, "#111827")})
+        paths.append(
+            save(
+                "fig11_pandarag_v2_bridge_recovery",
+                grouped_bars(
+                    "Full evidence completeness (all-gold@stop): closing the bridge gap",
+                    datasets,
+                    series_ag,
+                    ylabel="all-gold@stop",
+                    ymax=1.0,
+                ),
+            )
+        )
+
+        # 12. PandaRAG v2 adaptive bridge-hop distribution
+        hop_rows = []
+        hop_colours = {0: "#fecaca", 1: "#ef4444", 2: "#991b1b"}
+        for d in datasets:
+            recs = loaders.load("P7", d)
+            if not recs:
+                continue
+            counts: dict[int, int] = {}
+            for r in recs:
+                h = int((r.get("pandarag_v2") or {}).get("hops_used", 0))
+                counts[h] = counts.get(h, 0) + 1
+            total = sum(counts.values())
+            hop_rows.append((d, {k: v / total for k, v in counts.items()}))
+        if hop_rows:
+            hop_keys = sorted({k for _, c in hop_rows for k in c})
+            paths.append(
+                save(
+                    "fig12_pandarag_v2_hops",
+                    stacked_bars(
+                        "PandaRAG v2 adaptive bridge hops per question (share of questions)",
+                        [d for d, _ in hop_rows],
+                        [
+                            {
+                                "label": f"{k} bridge hop{'s' if k != 1 else ''}",
+                                "values": [c.get(k, 0.0) for _, c in hop_rows],
+                                "color": hop_colours.get(k, "#7f1d1d"),
+                            }
+                            for k in hop_keys
+                        ],
+                        ylabel="share of questions",
+                    ),
+                )
+            )
+
+    # 13. PandaRAG v2 ablations (n=300 stratified, anchored to A0 & A4)
+    v2_ablation = _load_ablations_v2()
+    if v2_ablation:
+        ab_rows = []
+        if ablation:
+            for row in ablation:
+                if row["variant"] in ("A0", "A4"):
+                    lbl = "A0 SAC-RAG Adaptive" if row["variant"] == "A0" else "A4 PandaRAG v1 (blind)"
+                    ab_rows.append((lbl, row["em"], row["f1"]))
+        v2_labels = {
+            "B1": "B1 EVB compress (0 hops)",
+            "B2": "B2 EVB + 1 bridge hop",
+            "B3": "B3 PandaRAG v2 (2 hops)",
+            "B4": "B4 Bridge + raw context",
+        }
+        for row in v2_ablation:
+            ab_rows.append((v2_labels.get(row["variant"], row["variant"]), row["em"], row["f1"]))
+        paths.append(
+            save(
+                "fig13_pandarag_v2_ablations",
+                horizontal_grouped_bars(
+                    "PandaRAG v2 ablation progression (paired stratified sample, n=300)",
+                    [r[0] for r in ab_rows],
+                    [
+                        {"label": "EM", "values": [r[1] for r in ab_rows], "color": "#111827"},
+                        {"label": "F1", "values": [r[2] for r in ab_rows], "color": "#dc2626"},
+                    ],
+                    xlabel="score",
+                ),
+            )
+        )
+
+    # 14. Quality vs Generator Context Tokens Pareto (upper-left is optimal)
+    pareto_pts = []
+    for s in present:
+        if not loaders.SYSTEMS[s].uses_retrieval:
+            continue
+        ctx_vals = []
+        for d in datasets:
+            row = efficiency.get((s, d))
+            if row and row.get("context_tokens") is not None:
+                ctx_vals.append(float(row["context_tokens"]))
+        if ctx_vals and s in quality:
+            pareto_pts.append(
+                {
+                    "label": name(s),
+                    "x": round(mean(ctx_vals), 1),
+                    "y": quality[s]["f1"],
+                    "color": PALETTE.get(s, "#111827"),
+                }
+            )
+    if pareto_pts:
+        paths.append(
+            save(
+                "fig14_quality_gen_tokens_pareto",
+                scatter(
+                    "Quality-efficiency Pareto: Pooled F1 vs generator context tokens",
+                    pareto_pts,
+                    xlabel="mean generator context tokens per query (lower is better)",
+                    ylabel="pooled F1 (higher is better)",
+                    ymax=0.80,
+                    subtitle="Upper-left is optimal: PandaRAG v2 reaches highest F1 at lowest context tokens",
+                ),
+            )
+        )
     return paths
 
 
 FAITHFULNESS_GLOB = "results/analysis_scope_b/faithfulness_summary.json"
 ABLATION_FILE = "results/ablations/summary.json"
+ABLATION_V2_FILE = "results/ablations_v2/summary.json"
 
 
 def _load_faithfulness() -> dict[str, dict[str, float]] | None:
@@ -921,6 +1061,14 @@ def _load_ablations() -> list[dict[str, Any]] | None:
         return None
     payload = json.loads(path.read_text(encoding="utf-8"))
     return payload.get("rows")
+
+
+def _load_ablations_v2() -> list[dict[str, Any]] | None:
+    path = config.REPO_ROOT / ABLATION_V2_FILE
+    if not path.exists():
+        return None
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return payload.get("variants")
 
 
 def main() -> int:  # pragma: no cover

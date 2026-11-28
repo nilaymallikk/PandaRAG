@@ -11,23 +11,25 @@
 <text x="772.9" y="512" font-size="10" fill="#6b7280" text-anchor="middle">3,000</text>
 <line x1="964.0" y1="84" x2="964.0" y2="496" stroke="#e5e7eb" stroke-width="1"/>
 <text x="964.0" y="512" font-size="10" fill="#6b7280" text-anchor="middle">4,000</text>
-<text x="189.5" y="110.9" font-size="11" fill="#111827" text-anchor="end">No-RAG</text>
-<rect x="199.5" y="93.9" width="19.9" height="26.0" rx="2" fill="#6b7280"/>
-<text x="189.5" y="156.7" font-size="11" fill="#111827" text-anchor="end">Dense RAG (corpus)</text>
-<rect x="199.5" y="139.7" width="140.9" height="26.0" rx="2" fill="#2563eb"/>
-<text x="189.5" y="202.4" font-size="11" fill="#111827" text-anchor="end">Hybrid RAG (fusion depth 5)</text>
-<rect x="199.5" y="185.4" width="138.3" height="26.0" rx="2" fill="#0891b2"/>
-<text x="189.5" y="248.2" font-size="11" fill="#111827" text-anchor="end">Hybrid RAG (fusion depth 10)</text>
-<rect x="199.5" y="231.2" width="139.7" height="26.0" rx="2" fill="#0e7490"/>
-<text x="189.5" y="294.0" font-size="11" fill="#111827" text-anchor="end">Adaptive RAG (transferred)</text>
-<rect x="199.5" y="277.0" width="95.9" height="26.0" rx="2" fill="#059669"/>
-<text x="189.5" y="339.8" font-size="11" fill="#111827" text-anchor="end">Naive RAG (paper 10-&gt;5)</text>
-<rect x="199.5" y="322.8" width="140.9" height="26.0" rx="2" fill="#93c5fd"/>
-<text x="189.5" y="385.6" font-size="11" fill="#111827" text-anchor="end">SAC-RAG Adaptive</text>
-<rect x="199.5" y="368.6" width="278.9" height="26.0" rx="2" fill="#f59e0b"/>
-<text x="189.5" y="431.3" font-size="11" fill="#111827" text-anchor="end">Full SAC-RAG</text>
-<rect x="199.5" y="414.3" width="336.9" height="26.0" rx="2" fill="#b45309"/>
-<text x="189.5" y="477.1" font-size="11" fill="#111827" text-anchor="end">PandaRAG</text>
-<rect x="199.5" y="460.1" width="655.2" height="26.0" rx="2" fill="#7c3aed"/>
+<text x="189.5" y="108.6" font-size="11" fill="#111827" text-anchor="end">No-RAG</text>
+<rect x="199.5" y="91.6" width="19.9" height="26.0" rx="2" fill="#6b7280"/>
+<text x="189.5" y="149.8" font-size="11" fill="#111827" text-anchor="end">Dense RAG (corpus)</text>
+<rect x="199.5" y="132.8" width="140.9" height="26.0" rx="2" fill="#2563eb"/>
+<text x="189.5" y="191.0" font-size="11" fill="#111827" text-anchor="end">Hybrid RAG (fusion depth 5)</text>
+<rect x="199.5" y="174.0" width="138.3" height="26.0" rx="2" fill="#0891b2"/>
+<text x="189.5" y="232.2" font-size="11" fill="#111827" text-anchor="end">Hybrid RAG (fusion depth 10)</text>
+<rect x="199.5" y="215.2" width="139.7" height="26.0" rx="2" fill="#0e7490"/>
+<text x="189.5" y="273.4" font-size="11" fill="#111827" text-anchor="end">Adaptive RAG (transferred)</text>
+<rect x="199.5" y="256.4" width="95.9" height="26.0" rx="2" fill="#059669"/>
+<text x="189.5" y="314.6" font-size="11" fill="#111827" text-anchor="end">Naive RAG (paper 10-&gt;5)</text>
+<rect x="199.5" y="297.6" width="140.9" height="26.0" rx="2" fill="#93c5fd"/>
+<text x="189.5" y="355.8" font-size="11" fill="#111827" text-anchor="end">SAC-RAG Adaptive</text>
+<rect x="199.5" y="338.8" width="278.9" height="26.0" rx="2" fill="#f59e0b"/>
+<text x="189.5" y="397.0" font-size="11" fill="#111827" text-anchor="end">Full SAC-RAG</text>
+<rect x="199.5" y="380.0" width="336.9" height="26.0" rx="2" fill="#b45309"/>
+<text x="189.5" y="438.2" font-size="11" fill="#111827" text-anchor="end">PandaRAG</text>
+<rect x="199.5" y="421.2" width="655.2" height="26.0" rx="2" fill="#7c3aed"/>
+<text x="189.5" y="479.4" font-size="11" fill="#111827" text-anchor="end">PandaRAG v2</text>
+<rect x="199.5" y="462.4" width="435.4" height="26.0" rx="2" fill="#dc2626"/>
 <text x="582" y="558" font-size="11.5" fill="#6b7280" text-anchor="middle">tokens</text>
 </svg>

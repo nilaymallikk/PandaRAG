@@ -1,0 +1,35 @@
+{
+  "schema": "pandarag_v2",
+  "budget": {
+    "max_additional_hops": 2,
+    "hop_bm25_top_k": 8,
+    "hop_dense_top_k": 8,
+    "hop_top_k": 5,
+    "max_cumulative_unique_documents": 20,
+    "max_total_retriever_executions": 8,
+    "max_generator_context_tokens": 4000
+  },
+  "evb": {
+    "prompt_version": "pandarag-evb/1.0",
+    "temperature": 0.0,
+    "doc_char_limit": 1000,
+    "max_output_tokens": 650
+  },
+  "accounting": {
+    "auxiliary_cost_tracked_separately": true,
+    "headline_tokens": "generation_only"
+  },
+  "parameter_provenance": {
+    "budget.max_additional_hops": "implementation_choice (covers 2-hop HotpotQA/2Wiki and 2-4 hop MuSiQue)",
+    "budget.hop_bm25_top_k": "implementation_choice (bridge-entity lexical recall)",
+    "budget.hop_dense_top_k": "implementation_choice (bridge-entity dense recall)",
+    "budget.hop_top_k": "implementation_choice (compact per-hop EVB window)",
+    "budget.max_cumulative_unique_documents": "implementation_choice (parity with pandarag v1 cap)",
+    "budget.max_total_retriever_executions": "implementation_choice (parity with pandarag v1 cap)",
+    "budget.max_generator_context_tokens": "implementation_choice (parity with pandarag v1 cap)",
+    "evb.prompt_version": "implementation_choice (frozen before final 500x3 runs)",
+    "evb.temperature": "paper_value (deterministic 0.0 across all Scope-B modules)",
+    "evb.doc_char_limit": "implementation_choice (bounded passage truncation per EVB call)",
+    "evb.max_output_tokens": "implementation_choice (compact JSON output budget)"
+  }
+}

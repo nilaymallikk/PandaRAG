@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+<rect width="1000" height="580" fill="#ffffff"/>
+<text x="78" y="32" font-size="18" font-weight="600" fill="#111827">Quality-efficiency Pareto: Pooled F1 vs generator context tokens</text>
+<text x="20" y="262" font-size="12" fill="#6b7280" transform="rotate(-90 20 262)">pooled F1 (higher is better)</text>
+<text x="78" y="49" font-size="10.5" fill="#6b7280">Upper-left is optimal: PandaRAG v2 reaches highest F1 at lowest context tokens</text>
+<line x1="78" y1="440.0" x2="964" y2="440.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="444.0" font-size="11" fill="#6b7280" text-anchor="end">0.00</text>
+<line x1="78" y1="368.8" x2="964" y2="368.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="372.8" font-size="11" fill="#6b7280" text-anchor="end">0.16</text>
+<line x1="78" y1="297.6" x2="964" y2="297.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="301.6" font-size="11" fill="#6b7280" text-anchor="end">0.32</text>
+<line x1="78" y1="226.4" x2="964" y2="226.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="230.4" font-size="11" fill="#6b7280" text-anchor="end">0.48</text>
+<line x1="78" y1="155.2" x2="964" y2="155.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="159.2" font-size="11" fill="#6b7280" text-anchor="end">0.64</text>
+<line x1="78" y1="84.0" x2="964" y2="84.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="88.0" font-size="11" fill="#6b7280" text-anchor="end">0.80</text>
+<line x1="78.0" y1="84" x2="78.0" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+<text x="78.0" y="456" font-size="10" fill="#6b7280" text-anchor="middle">$0e-5</text>
+<line x1="521.0" y1="84" x2="521.0" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+<text x="521.0" y="456" font-size="10" fill="#6b7280" text-anchor="middle">$905.912</text>
+<line x1="964.0" y1="84" x2="964.0" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+<text x="964.0" y="456" font-size="10" fill="#6b7280" text-anchor="middle">$1811.825</text>
+<circle cx="119.3" cy="133.4" r="6" fill="#dc2626" opacity="0.92"/>
+<line x1="119.3" y1="126.4" x2="119.3" y2="114.4" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
+<text x="119.3" y="117.4" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">PandaRAG v2</text>
+<circle cx="124.1" cy="184.3" r="6" fill="#b45309" opacity="0.92"/>
+<line x1="124.1" y1="177.3" x2="124.1" y2="165.3" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
+<text x="124.1" y="168.3" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">Full SAC-RAG</text>
+<circle cx="314.8" cy="211.9" r="6" fill="#059669" opacity="0.92"/>
+<line x1="314.8" y1="204.9" x2="314.8" y2="192.9" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
+<text x="314.8" y="195.9" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">Adaptive RAG (transferred)</text>
+<circle cx="431.4" cy="200.9" r="6" fill="#0e7490" opacity="0.92"/>
+<line x1="431.4" y1="207.9" x2="431.4" y2="213.9" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
+<text x="431.4" y="222.9" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">Hybrid RAG (fusion depth 10)</text>
+<circle cx="431.8" cy="203.1" r="6" fill="#0891b2" opacity="0.92"/>
+<line x1="431.8" y1="196.1" x2="431.8" y2="166.1" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
+<text x="431.8" y="169.1" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">Hybrid RAG (fusion depth 5)</text>
+<circle cx="439.0" cy="196.2" r="6" fill="#2563eb" opacity="0.92"/>
+<circle cx="439.0" cy="196.2" r="6" fill="#93c5fd" opacity="0.92"/>
+<circle cx="834.1" cy="180.8" r="6" fill="#7c3aed" opacity="0.92"/>
+<line x1="834.1" y1="173.8" x2="834.1" y2="161.8" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
+<text x="834.1" y="164.8" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">PandaRAG</text>
+<circle cx="848.4" cy="180.7" r="6" fill="#f59e0b" opacity="0.92"/>
+<line x1="848.4" y1="187.7" x2="848.4" y2="193.7" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
+<text x="848.4" y="202.7" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">SAC-RAG Adaptive</text>
+<text x="521" y="476" font-size="11.5" fill="#6b7280" text-anchor="middle">mean generator context tokens per query (lower is better)</text>
+</svg>

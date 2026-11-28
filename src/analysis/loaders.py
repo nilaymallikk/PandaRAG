@@ -41,10 +41,16 @@ SYSTEMS: dict[str, System] = {
     "P4": System("P4", "sac_rag_adaptive", "SAC-RAG Adaptive", "sac_rag"),
     "P5": System("P5", "sac_rag_full", "Full SAC-RAG", "sac_rag"),
     "P6": System("P6", "pandarag", "PandaRAG", "pandarag", reports_coverage=True),
+    "P7": System("P7", "pandarag_v2", "PandaRAG v2", "pandarag"),
 }
 
 DATASETS = ("hotpotqa", "2wiki", "musique")
 PRIMARY_COMPARISONS = (
+    ("P7", "P4"),
+    ("P7", "P5"),
+    ("P7", "P6"),
+    ("P7", "P1c"),
+    ("P7", "P2c10"),
     ("P6", "P4"),
     ("P6", "P5"),
     ("P6", "P1c"),

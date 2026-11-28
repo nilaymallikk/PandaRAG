@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+<rect width="1000" height="580" fill="#ffffff"/>
+<text x="78" y="32" font-size="18" font-weight="600" fill="#111827">PandaRAG v2 ablation progression (paired stratified sample, n=300)</text>
+<line x1="174.8" y1="84" x2="174.8" y2="479" stroke="#e5e7eb" stroke-width="1"/>
+<text x="174.8" y="495" font-size="10" fill="#6b7280" text-anchor="middle">0.00</text>
+<line x1="437.9" y1="84" x2="437.9" y2="479" stroke="#e5e7eb" stroke-width="1"/>
+<text x="437.9" y="495" font-size="10" fill="#6b7280" text-anchor="middle">0.25</text>
+<line x1="700.9" y1="84" x2="700.9" y2="479" stroke="#e5e7eb" stroke-width="1"/>
+<text x="700.9" y="495" font-size="10" fill="#6b7280" text-anchor="middle">0.50</text>
+<line x1="964.0" y1="84" x2="964.0" y2="479" stroke="#e5e7eb" stroke-width="1"/>
+<text x="964.0" y="495" font-size="10" fill="#6b7280" text-anchor="middle">0.75</text>
+<text x="164.8" y="120.9" font-size="11" fill="#111827" text-anchor="end">A0 SAC-RAG Adaptive</text>
+<rect x="174.8" y="103.9" width="452.5" height="11.2" rx="1.5" fill="#111827"/>
+<text x="633.3" y="113.3" font-size="9.5" fill="#6b7280">0.43</text>
+<rect x="174.8" y="116.9" width="592.6" height="11.2" rx="1.5" fill="#dc2626"/>
+<text x="773.4" y="126.3" font-size="9.5" fill="#6b7280">0.56</text>
+<text x="164.8" y="186.7" font-size="11" fill="#111827" text-anchor="end">A4 PandaRAG v1 (blind)</text>
+<rect x="174.8" y="169.7" width="455.9" height="11.2" rx="1.5" fill="#111827"/>
+<text x="636.8" y="179.1" font-size="9.5" fill="#6b7280">0.43</text>
+<rect x="174.8" y="182.7" width="599.2" height="11.2" rx="1.5" fill="#dc2626"/>
+<text x="780.1" y="192.1" font-size="9.5" fill="#6b7280">0.57</text>
+<text x="164.8" y="252.6" font-size="11" fill="#111827" text-anchor="end">B1 EVB compress (0 hops)</text>
+<rect x="174.8" y="235.6" width="463.0" height="11.2" rx="1.5" fill="#111827"/>
+<text x="643.8" y="244.9" font-size="9.5" fill="#6b7280">0.44</text>
+<rect x="174.8" y="248.6" width="602.9" height="11.2" rx="1.5" fill="#dc2626"/>
+<text x="783.8" y="257.9" font-size="9.5" fill="#6b7280">0.57</text>
+<text x="164.8" y="318.4" font-size="11" fill="#111827" text-anchor="end">B2 EVB + 1 bridge hop</text>
+<rect x="174.8" y="301.4" width="557.7" height="11.2" rx="1.5" fill="#111827"/>
+<text x="738.5" y="310.8" font-size="9.5" fill="#6b7280">0.53</text>
+<rect x="174.8" y="314.4" width="713.8" height="11.2" rx="1.5" fill="#dc2626"/>
+<text x="894.7" y="323.8" font-size="9.5" fill="#6b7280">0.68</text>
+<text x="164.8" y="384.2" font-size="11" fill="#111827" text-anchor="end">B3 PandaRAG v2 (2 hops)</text>
+<rect x="174.8" y="367.2" width="561.1" height="11.2" rx="1.5" fill="#111827"/>
+<text x="742.0" y="376.6" font-size="9.5" fill="#6b7280">0.53</text>
+<rect x="174.8" y="380.2" width="714.9" height="11.2" rx="1.5" fill="#dc2626"/>
+<text x="895.7" y="389.6" font-size="9.5" fill="#6b7280">0.68</text>
+<text x="164.8" y="450.1" font-size="11" fill="#111827" text-anchor="end">B4 Bridge + raw context</text>
+<rect x="174.8" y="433.1" width="564.7" height="11.2" rx="1.5" fill="#111827"/>
+<text x="745.6" y="442.4" font-size="9.5" fill="#6b7280">0.54</text>
+<rect x="174.8" y="446.1" width="724.6" height="11.2" rx="1.5" fill="#dc2626"/>
+<text x="905.4" y="455.4" font-size="9.5" fill="#6b7280">0.69</text>
+<text x="569" y="509" font-size="11.5" fill="#6b7280" text-anchor="middle">score</text>
+<rect x="174.8" y="523.0" width="12.0" height="12.0" rx="3" fill="#111827"/>
+<text x="191.8" y="533.0" font-size="11.0" fill="#111827">EM</text>
+<rect x="224.2" y="523.0" width="12.0" height="12.0" rx="3" fill="#dc2626"/>
+<text x="241.2" y="533.0" font-size="11.0" fill="#111827">F1</text>
+</svg>

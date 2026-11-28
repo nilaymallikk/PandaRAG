@@ -129,3 +129,25 @@ the beginning rather than mixing schemas.
 P1c entry.
 
 **Fix.** Both entries restored; P1c hotpotqa re-run in full.
+
+## 12. PandaRAG v2 (`P7`) engineering pilot and pre-evaluation freeze
+
+**Rationale.** PandaRAG v1 (`P6`) tied `P4` at 2.6× cost because `evidence_planner.py`
+skipped planning for `Fact`/`Definition` (85%+ of multi-hop questions), `controller.py`
+never extracted bridge entities for hop-2 queries (0–1% recovery), and `evidence_evaluator.py`
+ran uncompressed full-passage evaluation on every question. PandaRAG v2 (`P7`) replaces
+this with a unified Extract-Verify-Bridge (EVB) loop (`src/pipelines/pandarag_v2/`),
+keeping all prior `P0`–`P6` artifacts untouched.
+
+**Pilot check (`results/pandarag_v2/pilot/`, 30 questions/dataset, engineering only).**
+90/90 succeeded with 0 terminal errors, 0 EVB JSON fallbacks, and 0 context fallbacks.
+One relative-path bug in `--results-dir` (`Path(results_dir).resolve()`) was fixed and
+covered by `test_build_resolves_relative_results_dir`.
+
+**Freeze before full 500×3 runs.**
+- Config: `configs/pandarag_v2.json`
+- Config SHA-256: `901e731171df3753322f7365bf856a8311d0af8ef075ad808de092662d0ed351`
+- EVB prompt version: `pandarag-evb/1.0`
+- Generator surface: `generation/1.1` (`insufficiency_note=False`, identical to `P1c`–`P6`)
+- Offline tests: 25/25 passing in `tests/test_pandarag_v2.py`.
+

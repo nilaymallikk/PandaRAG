@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+<rect width="1000" height="580" fill="#ffffff"/>
+<text x="78" y="32" font-size="18" font-weight="600" fill="#111827">Full evidence completeness (all-gold@stop): closing the bridge gap</text>
+<text x="20" y="262" font-size="12" fill="#6b7280" transform="rotate(-90 20 262)">all-gold@stop</text>
+<line x1="78" y1="440.0" x2="964" y2="440.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="444.0" font-size="11" fill="#6b7280" text-anchor="end">0.00</text>
+<line x1="78" y1="368.8" x2="964" y2="368.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="372.8" font-size="11" fill="#6b7280" text-anchor="end">0.20</text>
+<line x1="78" y1="297.6" x2="964" y2="297.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="301.6" font-size="11" fill="#6b7280" text-anchor="end">0.40</text>
+<line x1="78" y1="226.4" x2="964" y2="226.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="230.4" font-size="11" fill="#6b7280" text-anchor="end">0.60</text>
+<line x1="78" y1="155.2" x2="964" y2="155.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="159.2" font-size="11" fill="#6b7280" text-anchor="end">0.80</text>
+<line x1="78" y1="84.0" x2="964" y2="84.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="88.0" font-size="11" fill="#6b7280" text-anchor="end">1.00</text>
+<rect x="110.5" y="134.8" width="50.7" height="372.2" rx="1.5" fill="#f59e0b"/>
+<text x="135.8" y="130.8" font-size="8.5" fill="#6b7280" text-anchor="middle">0.88</text>
+<rect x="168.1" y="134.8" width="50.7" height="372.2" rx="1.5" fill="#b45309"/>
+<text x="193.4" y="130.8" font-size="8.5" fill="#6b7280" text-anchor="middle">0.88</text>
+<rect x="225.7" y="131.4" width="50.7" height="375.6" rx="1.5" fill="#7c3aed"/>
+<text x="251.0" y="127.4" font-size="8.5" fill="#6b7280" text-anchor="middle">0.89</text>
+<rect x="283.3" y="95.8" width="50.7" height="411.2" rx="1.5" fill="#dc2626"/>
+<text x="308.6" y="91.8" font-size="8.5" fill="#6b7280" text-anchor="middle">0.97</text>
+<rect x="405.8" y="237.1" width="50.7" height="269.9" rx="1.5" fill="#f59e0b"/>
+<text x="431.2" y="233.1" font-size="8.5" fill="#6b7280" text-anchor="middle">0.64</text>
+<rect x="463.4" y="237.1" width="50.7" height="269.9" rx="1.5" fill="#b45309"/>
+<text x="488.7" y="233.1" font-size="8.5" fill="#6b7280" text-anchor="middle">0.64</text>
+<rect x="521.0" y="227.0" width="50.7" height="280.0" rx="1.5" fill="#7c3aed"/>
+<text x="546.3" y="223.0" font-size="8.5" fill="#6b7280" text-anchor="middle">0.66</text>
+<rect x="578.6" y="92.5" width="50.7" height="414.5" rx="1.5" fill="#dc2626"/>
+<text x="603.9" y="88.5" font-size="8.5" fill="#6b7280" text-anchor="middle">0.98</text>
+<rect x="701.2" y="403.8" width="50.7" height="103.2" rx="1.5" fill="#f59e0b"/>
+<text x="726.5" y="399.8" font-size="8.5" fill="#6b7280" text-anchor="middle">0.24</text>
+<rect x="758.7" y="403.8" width="50.7" height="103.2" rx="1.5" fill="#b45309"/>
+<text x="784.1" y="399.8" font-size="8.5" fill="#6b7280" text-anchor="middle">0.24</text>
+<rect x="816.3" y="394.5" width="50.7" height="112.5" rx="1.5" fill="#7c3aed"/>
+<text x="841.7" y="390.5" font-size="8.5" fill="#6b7280" text-anchor="middle">0.27</text>
+<rect x="873.9" y="234.6" width="50.7" height="272.4" rx="1.5" fill="#dc2626"/>
+<text x="899.3" y="230.6" font-size="8.5" fill="#6b7280" text-anchor="middle">0.64</text>
+<text x="225.7" y="528.0" font-size="11.0" fill="#111827" text-anchor="middle">hotpotqa</text>
+<text x="521.0" y="528.0" font-size="11.0" fill="#111827" text-anchor="middle">2wiki</text>
+<text x="816.3" y="528.0" font-size="11.0" fill="#111827" text-anchor="middle">musique</text>
+<rect x="78.0" y="543.0" width="12.0" height="12.0" rx="3" fill="#f59e0b"/>
+<text x="95.0" y="553.0" font-size="11.0" fill="#111827">SAC-RAG Adaptive</text>
+<rect x="213.6" y="543.0" width="12.0" height="12.0" rx="3" fill="#b45309"/>
+<text x="230.6" y="553.0" font-size="11.0" fill="#111827">Full SAC-RAG</text>
+<rect x="324.5" y="543.0" width="12.0" height="12.0" rx="3" fill="#7c3aed"/>
+<text x="341.5" y="553.0" font-size="11.0" fill="#111827">PandaRAG</text>
+<rect x="410.8" y="543.0" width="12.0" height="12.0" rx="3" fill="#dc2626"/>
+<text x="427.8" y="553.0" font-size="11.0" fill="#111827">PandaRAG v2</text>
+</svg>
