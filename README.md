@@ -86,7 +86,7 @@ failure, not a retrieval failure. That is the headroom PandaRAG targets.
 - **It compresses harder than Full SAC-RAG**: generator context drops 1,576 → **84.5 tokens/q**
   (−94.6% vs P4; 94.2 for P5), so P7 is *both* more accurate and cheaper on the generator side.
 - **It is a grounding intervention**: blinded faithfulness **0.742** vs 0.626 (P4, +11.6 pts) and
-  0.666 (P5, +7.6 pts); hallucination 0.258; contradicted-claim rate 0.014 (lowest of all systems).
+  0.666 (P5, +7.6 pts); hallucination 0.258; contradicted-claim rate 0.014 (lowest of the strong systems; the weak P3c baseline sits marginally lower at 0.012).
 - **Compression alone is a grounding tool, not a cost saving**: for P5 the generation prompt shrinks
   1,576 → 94 tokens (−94%) but the extra call raises input tokens 14% (total tokens 22%) and cost
   21%; quality is unchanged (ΔF1 −0.008, p = 0.43) and faithfulness improves 0.63 → 0.67.
