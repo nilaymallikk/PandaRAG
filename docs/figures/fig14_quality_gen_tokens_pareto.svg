@@ -16,11 +16,15 @@
 <line x1="78" y1="84.0" x2="964" y2="84.0" stroke="#e5e7eb" stroke-width="1"/>
 <text x="70" y="88.0" font-size="11" fill="#6b7280" text-anchor="end">0.80</text>
 <line x1="78.0" y1="84" x2="78.0" y2="440" stroke="#e5e7eb" stroke-width="1"/>
-<text x="78.0" y="456" font-size="10" fill="#6b7280" text-anchor="middle">$0e-5</text>
-<line x1="521.0" y1="84" x2="521.0" y2="440" stroke="#e5e7eb" stroke-width="1"/>
-<text x="521.0" y="456" font-size="10" fill="#6b7280" text-anchor="middle">$905.912</text>
-<line x1="964.0" y1="84" x2="964.0" y2="440" stroke="#e5e7eb" stroke-width="1"/>
-<text x="964.0" y="456" font-size="10" fill="#6b7280" text-anchor="middle">$1811.825</text>
+<text x="78.0" y="456" font-size="10" fill="#6b7280" text-anchor="middle">0</text>
+<line x1="273.6" y1="84" x2="273.6" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+<text x="273.6" y="456" font-size="10" fill="#6b7280" text-anchor="middle">400</text>
+<line x1="469.2" y1="84" x2="469.2" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+<text x="469.2" y="456" font-size="10" fill="#6b7280" text-anchor="middle">800</text>
+<line x1="664.8" y1="84" x2="664.8" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+<text x="664.8" y="456" font-size="10" fill="#6b7280" text-anchor="middle">1,200</text>
+<line x1="860.4" y1="84" x2="860.4" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+<text x="860.4" y="456" font-size="10" fill="#6b7280" text-anchor="middle">1,600</text>
 <circle cx="119.3" cy="133.4" r="6" fill="#dc2626" opacity="0.92"/>
 <line x1="119.3" y1="126.4" x2="119.3" y2="114.4" stroke="#6b7280" stroke-width="0.7" opacity="0.55"/>
 <text x="119.3" y="117.4" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">PandaRAG v2</text>

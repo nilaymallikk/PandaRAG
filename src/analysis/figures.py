@@ -449,6 +449,7 @@ def scatter(
     subtitle: str | None = None,
     log_x: bool = False,
     x_ticks: Sequence[float] | None = None,
+    x_tick_unit: str = "usd",
 ) -> str:
     import math
 
@@ -478,7 +479,9 @@ def scatter(
     for tick in ticks:
         px = _x_pos(tick, lo, hi, x, w)
         parts.append(f'<line x1="{px:.1f}" y1="{y}" x2="{px:.1f}" y2="{y + h}" stroke="{GRID}" stroke-width="1"/>')
-        if tick >= 1e-3:
+        if x_tick_unit == "plain":
+            label = f"{tick:,.0f}"
+        elif tick >= 1e-3:
             label = f"${tick:.3f}"
         elif tick >= 1e-4:
             label = f"${tick * 1e4:.0f}e-4"
@@ -1029,6 +1032,8 @@ def build_all(systems: Sequence[str] | None = None) -> list[Path]:
                     ylabel="pooled F1 (higher is better)",
                     ymax=0.80,
                     subtitle="Upper-left is optimal: PandaRAG v2 reaches highest F1 at lowest context tokens",
+                    x_ticks=[0, 400, 800, 1200, 1600],
+                    x_tick_unit="plain",
                 ),
             )
         )
