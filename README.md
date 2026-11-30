@@ -5,12 +5,12 @@ cheaper or better without losing answer quality?*
 
 | | Study 1 — frozen | Study 2 — current |
 |---|---|---|
-| Question | Does adaptive **K** cut cost while keeping quality? | Does **type-routed retrieval + evidence-gap control** beat uniform RAG? |
+| Question | Does adaptive **K** cut cost while keeping quality? | Does **type-routed retrieval + bridge-aware evidence control** beat uniform RAG? |
 | Data | HotpotQA distractor, 500 questions | HotpotQA + 2WikiMultiHopQA + MuSiQue, 500 each |
 | Corpus | each question's 10 distractor paragraphs | **pooled candidate corpus** per dataset (3.2k–7.2k documents) |
-| Systems | 4 (No-RAG, dense, hybrid, adaptive-K) | 9 (P0 … P6, incl. both studies' baselines) |
+| Systems | 4 (No-RAG, dense, hybrid, adaptive-K) | 10 (P0 … P7, incl. both studies' baselines) |
 | Status | complete, untouched | complete, audited, documented |
-| Tests | 172 | 300 total |
+| Tests | 166 | 325 total |
 
 Study 1's artifacts and code are frozen: `src/pipelines/{no_rag,standard_rag,hybrid_rag,adaptive_rag}.py`,
 `results/*.jsonl`, `results/retrieval/` and `data/hotpotqa_500.json` are treated as immutable
@@ -21,8 +21,10 @@ inputs by everything added later.
 # Study 2 — SAC-RAG reimplementation and PandaRAG (current)
 
 A best-effort architectural reimplementation of **SAC-RAG** (question-type-adaptive retrieval +
-context compression) on a shared corpus, plus **PandaRAG**, which replaces the single global
-retrieval decision with requirement-level evidence tracking.
+context compression) on a shared corpus, a **negative control** that shows why requirement-level gap
+checking alone does not work, and **PandaRAG**, the proposed method: a unified
+**Extract–Verify–Bridge (EVB)** loop that fuses grounded compression, hop verification and
+bridge-entity query formulation into one structured call per round.
 
 > **This is not an exact reproduction of the base paper.** Its corpus, classifier prompt,
 > decomposition prompt and compression prompt are unpublished, and the paper contradicts itself on
@@ -32,50 +34,115 @@ retrieval decision with requirement-level evidence tracking.
 
 ## Headline result
 
-Nine systems, three datasets, 500 questions each, one frozen generator and prompt, paired statistics
+Ten systems, three datasets, 500 questions each, one frozen generator and prompt, paired statistics
 on identical question ids (pooled, n = 1,500 per comparison).
 
-| ID | System | EM | F1 | Candidate R@10 | R@ctx | Cost / question |
-|---|---|---:|---:|---:|---:|---:|
-| P0 | No-RAG | 0.222 | 0.308 | — | — | $0.3e-4 |
-| P1c | Dense RAG (corpus) | 0.433 | 0.548 | — (depth 5) | 0.716 | $2.0e-4 |
-| P2c | Hybrid, fusion depth 5 | 0.416 | 0.532 | — (depth 5) | 0.712 | $1.9e-4 |
-| P2c10 | Hybrid, fusion depth 10 | 0.422 | 0.537 | 0.775 | 0.705 | $1.6e-4 |
-| P3c | Adaptive RAG (transferred policy) | 0.392 | 0.512 | 0.775 | 0.654 | $1.3e-4 |
-| P1n | Naive RAG (paper's 10→5) | 0.433 | 0.548 | 0.771 | 0.716 | $2.0e-4 |
-| P4 | **SAC-RAG Adaptive** | **0.459** | **0.583** | 0.788 | 0.787 | $3.9e-4 |
-| P5 | Full SAC-RAG (+ compression) | 0.453 | 0.575 | 0.788 | 0.760 | $4.7e-4 |
-| P6 | **PandaRAG** | **0.459** | **0.583** | 0.787 | 0.788 | $9.9e-4 |
+| ID | System | EM | F1 | R@stop | all-gold@stop | R@ctx | Peak cost / q |
+|---|---|---:|---:|---:|---:|---:|---:|
+| P0 | No-RAG | 0.222 | 0.309 | — | — | — | $0.04e-3 |
+| P1c | Dense RAG (corpus) | 0.433 | 0.548 | 0.716 | 0.501 | 0.716 | $0.25e-3 |
+| P2c | Hybrid, fusion depth 5 | 0.416 | 0.532 | 0.712 | 0.481 | 0.712 | $0.24e-3 |
+| P2c10 | Hybrid, fusion depth 10 | 0.422 | 0.537 | 0.775 | 0.572 | 0.705 | $0.24e-3 |
+| P3c | Adaptive RAG (transferred policy) | 0.392 | 0.513 | 0.775 | 0.572 | 0.654 | $0.18e-3 |
+| P1n | Naive RAG (paper's 10→5) | 0.433 | 0.548 | 0.771 | 0.571 | 0.716 | $0.25e-3 |
+| P4 | **SAC-RAG Adaptive** | 0.459 | 0.583 | 0.787 | 0.587 | 0.787 | $0.50e-3 |
+| P5 | Full SAC-RAG (+ compression) | 0.453 | 0.575 | 0.787 | 0.587 | 0.760 | $0.71e-3 |
+| P6 | PandaRAG-Blind (negative control) | 0.459 | 0.583 | 0.801 | 0.605 | 0.788 | $1.47e-3 |
+| **P7** | **PandaRAG (EVB, proposed)** | **0.555** | **0.689** | **0.940** | **0.865** | **0.885** | **$1.08e-3** |
+
+Peak cost is normalised to a single DeepSeek-Flash rate ($0.30/1M input, $1.20/1M output) because
+runs executed at different UTC hours straddle the provider's 2× peak/off-peak tariff. Actual
+recorded spend for all 1,500 P7 questions was **$0.72** ($0.00048/q).
+
+### The diagnosis: a 40% multi-hop bridge gap
+
+SAC-RAG routes 72–90% of compositional multi-hop questions into the single-shot **Fact** path
+(HotpotQA 423/500, 2Wiki 358/500, MuSiQue 452/500), because their surface interrogatives are
+*who / where / when / which*. Measuring the Round-0 candidate pool of P4 directly:
+
+| Dataset | all gold in top-10 | **partial gold (bridge gap)** | no gold | EM (all gold) | EM (partial) | collapse |
+|---|---:|---:|---:|---:|---:|---:|
+| HotpotQA | 88.0% (440) | **11.8% (59)** | 0.2% (1) | 0.643 | 0.322 | −32.1 pp |
+| 2Wiki | 63.8% (319) | **36.2% (181)** | 0.0% (0) | 0.759 | 0.144 | −61.5 pp |
+| MuSiQue | 24.4% (122) | **72.0% (360)** | 3.6% (18) | 0.492 | 0.158 | −33.4 pp |
+| **Pooled** | 58.7% (881) | **40.0% (600)** | 1.3% (19) | 0.664 | 0.170 | **−49.4 pp** |
+
+**600 of 1,500 questions (40.0%) already hold Hop-1 in the candidate pool and miss the downstream
+hop.** On 2Wiki, *zero* questions have no gold document retrieved — every 2Wiki failure is a bridge
+failure, not a retrieval failure. That is the headroom PandaRAG targets.
 
 ### What the results support
 
-- **Retrieval is essential**: F1 0.548 with dense retrieval vs 0.308 without (EM 0.433 vs 0.222).
-- **Type-specific retrieval + BGE reranking is the real gain**: P4 vs P1c is ΔF1 **+0.035**
+- **Retrieval is essential**: F1 0.548 with dense retrieval vs 0.309 without (EM 0.433 vs 0.222).
+- **Type-specific retrieval + BGE reranking is a real gain**: P4 vs P1c is ΔF1 **+0.035**
   [0.020, 0.049], McNemar p = 0.0006 (n = 1,500 paired), EM +0.027.
-- **Compression is a grounding tool, not a cost saving**: the generation prompt shrinks from
-  1,576 to 94 tokens (−94%) but the extra call raises input tokens 14% (total tokens 22%) and cost 21%; quality is
-  unchanged (ΔF1 −0.008, p = 0.43) and faithfulness improves 0.63 → 0.67.
+- **Bridge-conditioned iteration is the decisive gain**: **P7 vs P4 is ΔF1 +0.106**
+  [+0.088, +0.124], ΔEM **+0.095**, McNemar p = **7.98e-21** (Holm-adj. p = 1.28e-19);
+  **P7 vs P5 is ΔF1 +0.115** [+0.098, +0.131], p = 4.79e-29. Per dataset: HotpotQA
+  +0.042 F1 (p = 0.038), 2Wiki **+0.113** (p = 2.3e-7), MuSiQue **+0.164** (p = 7.5e-15).
+- **PandaRAG closes the bridge gap**: all-gold@stop rises 0.587 → **0.865** pooled, closing
+  **76.3%** (HotpotQA 45/59), **94.5%** (2Wiki 171/181) and **55.3%** (MuSiQue 199/360) of
+  Round-0 bridge gaps, with **0/1,500** EVB or context fallbacks.
+- **It compresses harder than Full SAC-RAG**: generator context drops 1,576 → **84.5 tokens/q**
+  (−94.6% vs P4; 94.2 for P5), so P7 is *both* more accurate and cheaper on the generator side.
+- **It is a grounding intervention**: blinded faithfulness **0.742** vs 0.626 (P4, +11.6 pts) and
+  0.666 (P5, +7.6 pts); hallucination 0.258; contradicted-claim rate 0.014 (lowest of all systems).
+- **Compression alone is a grounding tool, not a cost saving**: for P5 the generation prompt shrinks
+  1,576 → 94 tokens (−94%) but the extra call raises input tokens 14% (total tokens 22%) and cost
+  21%; quality is unchanged (ΔF1 −0.008, p = 0.43) and faithfulness improves 0.63 → 0.67.
 - **Candidate recall is not consumed evidence**: pipelines that retrieve 10 and feed 5 lose 5–12
   points (P2c10 0.775 → 0.705; P3c 0.775 → 0.654). The `R@ctx` column is what the generator saw.
+- **The adaptive hop budget tracks difficulty with no dataset-specific tuning**: 80.0% of HotpotQA
+  questions stop after Round 0 (0.27 hops/q), 78.6% of MuSiQue questions take 1–2 hops (1.23 hops/q).
 
-### What the results do **not** support — the negative result
+### The negative result that came first
 
-- **PandaRAG does not beat SAC-RAG Adaptive.** ΔF1 = **−0.000** (95% CI [−0.003, +0.003]),
-  McNemar p = 1.0, at **2.53× the cost** per question. That is "no detectable difference", not
-  proven equivalence: no margin was pre-registered.
+PandaRAG's predecessor (**P6, PandaRAG-Blind**) is kept in the repository as an explicit negative
+control: separate requirement planning, full-passage LLM evidence evaluation, blind modality retry
+(re-issuing the original query without extracting the discovered bridge entity), and uncompressed
+generation.
+
+- **P6 does not beat SAC-RAG Adaptive.** ΔF1 = **−0.000** (95% CI [−0.003, +0.003]), McNemar p = 1.0,
+  at **2.96× the peak-normalised cost** per question. That is "no detectable difference", not proven
+  equivalence: no margin was pre-registered.
 - **The requirement-level controller did not convert gaps**: targeted retrieval fired on
   41% / 59% / 78% of questions (HotpotQA / 2Wiki / MuSiQue) and a recovery round converted an
   uncovered requirement to supported in **1.0% / 0.0% / 0.8%** of rounds. This rate is
   *evaluator-measured*; the evaluator has no human-labelled validation, so it bounds this
   controller's observed effect rather than proving the corpus is exhausted.
-- **The ablation is flat**: A0 → A4 moves EM 0.430 → 0.433 and F1 0.563 → 0.570 while cost rises
-  2.60× ($0.00038 → $0.00099 per question). A3 and A4 are identical because the evaluator only sees
-  the same 10 documents the context window holds (299/300 byte-identical contexts).
-- **The observed bottleneck is retrieval completeness, not budget allocation.** Best all-gold@10 is
-  0.588 (P4/P5); on MuSiQue only ~0.24 of questions have every gold document in the top 10, and the
-  missing documents never enter the candidate pool.
+- **The P6 ablation is flat**: A0 → A4 moves EM 0.430 → 0.433 and F1 0.563 → 0.570 while cost rises
+  2.60×. A3 and A4 are identical because the evaluator only sees the same 10 documents the context
+  window holds (299/300 byte-identical contexts).
+- **Why it failed, and what fixed it**: planning was disabled for `Fact`/`Definition` (85%+ of
+  questions), recovery never substituted the bridge entity, and evaluation ran on uncompressed
+  passages. P7 fuses all three into one EVB call, which is why the same corpus yields +0.106 F1.
 
-## The nine systems
+### Ablation ladder (paired stratified sample, n = 300, seed 42)
+
+| Variant | Configuration | EM | F1 | ΔF1 vs A0 [95% CI] | Hops/q | Ctx tok | In tok |
+|---|---|---:|---:|---|---:|---:|---:|
+| A0 | SAC-RAG Adaptive | 0.430 | 0.563 | — | 0.00 | 1,560 | 1,590 |
+| A4 | PandaRAG-Blind (P6) | 0.433 | 0.570 | +0.006 [−0.000, +0.015], p = 1.00 | 0.60 | 1,539 | 3,711 |
+| B1 | EVB compression only (0 hops) | 0.440 | 0.573 | +0.010 [−0.018, +0.039], p = 0.66 | 0.00 | **72.8** | 2,017 |
+| B2 | EVB + 1 bridge hop | 0.530 | 0.678 | +0.115 [+0.076, +0.155], p = 5.3e-6 | 0.47 | **82.6** | 2,578 |
+| **B3** | **PandaRAG full (EVB + 2 hops)** | **0.533** | **0.679** | **+0.116 [+0.076, +0.158]**, p = 3.1e-6 | 0.69 | **88.4** | 2,847 |
+| B4 | Bridge hops + raw uncompressed context | 0.537 | 0.689 | +0.125 [+0.088, +0.165], p = 4.4e-7 | 0.69 | 1,526 | 4,218 |
+
+The ladder isolates the mechanism: compression alone (B1) is worth +0.010 F1; the **bridge hop is
+worth +0.105 F1**; and generating from the compressed Evidence Bank instead of raw passages (B3 vs
+B4) keeps **98.7%** of the F1 at **5.8%** of the context tokens.
+
+### The observed cost trade-off
+
+P7 is **26.5% cheaper than P6** and cheaper than P5 on the generator side, but it is **+52.6%
+(+$0.00037/q)** above P5 once auxiliary EVB calls are counted. That is the honest price of the
++10.1 EM / +11.5 F1: iteration costs tokens. Deployments that cannot pay it should use **B2
+(1 hop, 0.678 F1, 2,578 input tok/q)** rather than P5.
+
+Ablations were run on one fixed stratified subset; they are **never mixed** into the full-sample
+numbers above.
+
+## The ten systems
 
 ```
 P0    question ─▶ generator                                   (closed book)
@@ -87,7 +154,14 @@ P1n   question ─▶ dense-10 ─▶ feed 5 ─▶ gen                   (paper
 P4    question ─▶ semantic type ─▶ Fact/Definition/Reasoning retrieval ─▶ BGE rerank ─▶ gen
 P5    P4 ─▶ LLM extractive compression ─▶ gen
 P6    question ─▶ evidence plan ─▶ P4 retrieval ─▶ per-requirement evaluation ─▶ coverage
-              ─▶ gap controller (targeted recovery, budgets) ─▶ evidence-preserving context ─▶ gen
+              ─▶ gap controller (blind retry, budgets) ─▶ evidence-preserving context ─▶ gen
+P7    question ─▶ P4 retrieval (D₀) ─▶ ┌ EVB loop ─────────────────────────────────────────┐
+                                       │ extract grounded snippets ─▶ Evidence Bank Eₜ   │
+                                       │ verify hop sufficiency sₜ                       │
+                                       │ if ¬sₜ: bridge query q_b ─▶ BM25₈ ∪ Dense₈      │
+                                       │          ─▶ BGE rerank ─▶ 5 fresh docs Dₜ₊₁     │
+                                       └─ stop on sₜ / 2 hops / ∅ fresh / budgets ───────┘
+              ─▶ generator over the compressed Evidence Bank
 ```
 
 P4's routing: **Fact** = BM25 top-10 + dense top-10 → union → rerank → top-10; **Definition** =
@@ -97,7 +171,14 @@ evidence evaluator (`supported / partial / insufficient / contradicted / unknown
 coverage, and a rule-based controller under fixed budgets (2 extra rounds, 20 unique documents,
 8 retriever calls, 4,000 context tokens).
 
+P7 replaces all of that with one structured call per round (`pandarag-evb/1.0`, T = 0) returning
+`{snippets, sufficient, missing_fact, bridge_query}`, a whitelisted deduplicating Evidence Bank, and
+a deterministic controller whose stop rule is `sₜ ∨ fallback ∨ hops≥2 ∨ docs≥20 ∨ calls≥8 ∨
+duplicate/empty query`. Budgets are frozen in `configs/pandarag_v2.json` (SHA-256 recorded in
+[`docs/pandarag/engineering_log.md`](docs/pandarag/engineering_log.md)).
+
 Full architecture diagrams and per-figure explanations:
+[`docs/pandarag/pandarag_v2_report.md`](docs/pandarag/pandarag_v2_report.md),
 [`docs/pandarag/final_methodology.md`](docs/pandarag/final_methodology.md) and
 [`docs/pandarag/final_research_report.md`](docs/pandarag/final_research_report.md).
 
@@ -124,20 +205,21 @@ Study 1 (frozen)                    Study 2 (this work)
 src/config.py                       src/datasets/          canonical QAExample / RuntimeExample
 src/dataset.py                      src/corpus_retrieval/  corpus, dense, BM25, RRF, indexes, benchmark
 src/retrieval.py                    src/experiment_config.py  JSON configs + schema + fingerprint
-src/retrieval_benchmark.py          configs/                dataset, retrieval, sac_rag, pandarag
+src/retrieval_benchmark.py          configs/                dataset, retrieval, sac_rag, pandarag, pandarag_v2
 src/evaluation.py                   src/pipelines/shared/   retriever, LLM-JSON, generator, runner
 src/answer_eval.py                  src/pipelines/sac_rag/  P4, P5
 src/pipelines/no_rag.py             src/pipelines/pandarag/ P6: planner, evaluator, coverage,
 src/pipelines/standard_rag.py                               controller, context, pipeline
-src/pipelines/hybrid_rag.py         src/pipelines/corpus_baselines.py  P0, P1c, P2c, P2c10, P3c, P1n
-src/pipelines/adaptive_rag.py       src/experiments/        matrix + ablation drivers
-src/faithfulness_eval.py            src/analysis/           loaders, stats, metrics, figures,
-src/cross_pipeline_analysis.py                              faithfulness, error analysis, audit, report
-src/final_analysis.py               docs/pandarag/          audit, protocol, plan, phase-1 report,
-src/final_report.py                                         final report, limitations, manifest, audit
-src/svg_charts.py                   docs/figures/fig1-10    Study 2 figures
-docs/{final_analysis,…}.md          tests/test_{datasets,corpus,retrieval_corpus,sac_rag,
-                                           pandarag,baselines,experiment_integrity}.py
+src/pipelines/hybrid_rag.py         src/pipelines/pandarag_v2/  P7: evb, controller, pipeline + B1-B4
+src/pipelines/adaptive_rag.py       src/pipelines/corpus_baselines.py  P0, P1c, P2c, P2c10, P3c, P1n
+src/faithfulness_eval.py            src/experiments/        matrix, ablations (A0-A5), ablations_v2 (B1-B4)
+src/cross_pipeline_analysis.py      src/analysis/           loaders, stats, metrics, figures,
+src/final_analysis.py                                       faithfulness, error analysis, audit, report
+src/final_report.py                 docs/pandarag/          protocol, plan, phase-1, final report,
+src/svg_charts.py                                           v2 report, limitations, manifest, audit
+docs/{final_analysis,…}.md          docs/figures/           fig0 + fig1-14
+                                    docs/superpowers/       P7 design spec + implementation plan
+                                    tests/                  incl. test_pandarag_v2.py (25 offline tests)
 ```
 
 ## Reproducing Study 2
@@ -148,7 +230,7 @@ git-ignored and never logged.
 ```bash
 # 0. environment (Python 3.14 is the supported interpreter for this venv)
 ln -sf /usr/bin/python3.14 .venv/bin/python      # only if the venv symlink breaks
-python -m pytest tests/ -q                       # 300 tests, no network
+python -m pytest tests/ -q                       # 325 tests, no network
 
 # 1. corpora + indexes (local, ~15 min for the embeddings)
 python -m src.corpus_retrieval.corpus_cli
@@ -163,12 +245,18 @@ python -m src.corpus_retrieval.benchmark --dataset musique
 python -m src.experiments.run_matrix --concurrency 3
 
 # 4. reduced-sample ablations (100 stratified questions per dataset)
-python -m src.experiments.run_ablations --sample-size 100
+python -m src.experiments.run_ablations --sample-size 100      # A0-A5 (PandaRAG-Blind ladder)
+python -m src.experiments.run_ablations_v2                     # B1-B4 (PandaRAG EVB ladder)
 
-# 5. faithfulness judging (frozen judge protocol, stratified sample)
+# 5. the proposed system (P7); re-run to resume, --limit for a smoke run
+python -m src.pipelines.pandarag_v2.pipeline --dataset hotpotqa --concurrency 4
+python -m src.pipelines.pandarag_v2.pipeline --dataset 2wiki    --concurrency 4
+python -m src.pipelines.pandarag_v2.pipeline --dataset musique  --concurrency 3
+
+# 6. faithfulness judging (frozen judge protocol, stratified sample)
 python -m src.analysis.faithfulness_scope_b --sample 60
 
-# 6. analysis, figures, documents, integrity audit
+# 7. analysis, figures, documents, integrity audit
 python -m src.analysis.figures
 python -m src.analysis.report
 python -m src.analysis.integrity_audit
@@ -182,12 +270,13 @@ each file to one row per question, preferring the success.
 
 | Artifact | Content |
 |---|---|
-| `results/{baseline_*,sac_rag_adaptive,sac_rag_full,pandarag}/<dataset>.jsonl` | one record per question: prediction, retrieved ids, context, per-component tokens/cost, coverage trace, errors |
+| `results/{baseline_*,sac_rag_adaptive,sac_rag_full,pandarag,pandarag_v2}/<dataset>.jsonl` | one record per question: prediction, retrieved ids, context, per-component tokens/cost, coverage trace, errors |
 | `results/ablations/<A0–A5>/<dataset>.jsonl` | reduced-sample ablations on one fixed stratified subset |
+| `results/ablations_v2/<B1–B4>/<dataset>.jsonl` + `summary.json` | PandaRAG EVB ladder on the *same* stratified subset |
 | `results/analysis_scope_b/` | faithfulness judgements, error taxonomy, depth metrics, integrity audit |
-| `docs/pandarag/results_manifest.json` | SHA-256, row counts and fingerprints for all 27 runs |
+| `docs/pandarag/results_manifest.json` | SHA-256, row counts and fingerprints for all 30 runs |
 | `docs/pandarag/phase1_artifacts.json` | dataset, corpus and index fingerprints |
-| `docs/figures/fig1-10.svg` | the ten figures |
+| `docs/figures/` | `fig0` architecture, `fig1-10` Study 2, `fig11-14` PandaRAG (bridge recovery, hops, ablations, Pareto) |
 
 - **Frozen inputs**: datasets are validated against `data/dataset_manifest.json`; corpora and
   indexes are bound to a corpus fingerprint and refuse a stale pair.
@@ -195,8 +284,14 @@ each file to one row per question, preferring the success.
   runtime components receive `RuntimeExample`, which physically has neither.
 - **Cost honesty**: generation cost is separated from auxiliary LLM cost (planner, evaluator,
   compressor); a replayed run is labelled `from_cache` and never reported as live spend.
-- **Failure accounting**: 27 runs, 13,500 canonical records, 381 superseded HTTP-429 attempts,
-  99 duplicate rows in one cell, **0 terminal failures**, denominators 500 everywhere.
+- **Failure accounting**: 27 SAC-RAG/PandaRAG-Blind runs, 13,500 canonical records, 381 superseded
+  HTTP-429 attempts, 99 duplicate rows in one cell, **0 terminal failures**, denominators 500
+  everywhere. The PandaRAG run adds 3 more runs / 1,500 questions with **0 failures** and
+  **0 EVB or context fallbacks**.
+- **Freeze before final evaluation**: `configs/pandarag_v2.json` (SHA-256 `901e7311…`) and prompt
+  `pandarag-evb/1.0` were verified on a 30-question/dataset pilot (90 questions, 0 errors) and then
+  frozen; the record is in
+  [`docs/pandarag/engineering_log.md`](docs/pandarag/engineering_log.md).
 - **Audit**: [`docs/pandarag/final_integrity_audit.md`](docs/pandarag/final_integrity_audit.md)
   re-derives every aggregate from the raw records, checks pairing, bootstrap and McNemar, the cost
   ratio, the ablation sample, the frozen boundary and the manifests.
@@ -205,10 +300,13 @@ each file to one row per question, preferring the success.
 
 | Document | Purpose |
 |---|---|
-| [`docs/pandarag/final_research_report.md`](docs/pandarag/final_research_report.md) | **Start here.** 16-section report: method, results, statistics, ablations, grounding, limitations |
+| [`docs/pandarag/pandarag_v2_report.md`](docs/pandarag/pandarag_v2_report.md) | **PandaRAG (P7):** diagnosis, method, all results, statistics, ablations, grounding, 14 figures |
+| [`docs/pandarag/final_research_report.md`](docs/pandarag/final_research_report.md) | SAC-RAG reimplementation and the PandaRAG-Blind negative result (16 sections) |
 | [`docs/pandarag/final_methodology.md`](docs/pandarag/final_methodology.md) | systems, retrieval protocol, PandaRAG details, budgets, statistics |
 | [`docs/pandarag/final_results.md`](docs/pandarag/final_results.md) | tables and paired comparisons |
 | [`docs/pandarag/final_ablation_report.md`](docs/pandarag/final_ablation_report.md) | A0–A5 with paired CIs |
+| [`docs/pandarag/engineering_log.md`](docs/pandarag/engineering_log.md) | defect log, v2 pilot check and freeze record |
+| [`docs/superpowers/specs/2026-11-28-pandarag-v2-design.md`](docs/superpowers/specs/2026-11-28-pandarag-v2-design.md) · [`plans/2026-11-28-pandarag-v2.md`](docs/superpowers/plans/2026-11-28-pandarag-v2.md) | P7 design specification and task-by-task implementation plan |
 | [`docs/pandarag/final_error_analysis.md`](docs/pandarag/final_error_analysis.md) | error taxonomy and PandaRAG traces |
 | [`docs/pandarag/limitations.md`](docs/pandarag/limitations.md) | 22 stated limitations |
 | [`docs/pandarag/sac_rag_reproduction_protocol.md`](docs/pandarag/sac_rag_reproduction_protocol.md) | paper-parameter ledger, DV1–DV12 |
@@ -218,9 +316,11 @@ each file to one row per question, preferring the success.
 ## Study 2 limitations (short form)
 
 Pooled corpus, not open-domain Wikipedia — recall is not comparable with the paper. 500 questions per
-dataset (paper: 1,000). Generator and compressor are `deepseek-v4.1-flash` (paper: `gpt-5-mini` and,
-inconsistently, `qwen-flash`). Unpublished prompts are implementation choices. The evidence evaluator
-is unvalidated against human labels. Ablations are reduced-sample. Latency is single-machine.
+dataset (paper: 1,000). Generator, compressor and EVB all run on `deepseek-v4.1-flash` (paper:
+`gpt-5-mini` and, inconsistently, `qwen-flash`). Unpublished prompts are implementation choices. The
+evidence evaluator is unvalidated against human labels. Ablations are reduced-sample. Latency is
+single-machine. PandaRAG pays **+52.6%** peak cost over Full SAC-RAG for its **+10.1 EM / +11.5 F1**,
+and 44.4% of MuSiQue questions exhaust the frozen 2-hop budget (a 3-hop cap is untested).
 Full list: [`docs/pandarag/limitations.md`](docs/pandarag/limitations.md).
 
 ---
@@ -354,7 +454,7 @@ cp .env.example .env        # then put your key in DEEPSEEK_API_KEY
 ## Testing
 
 ```bash
-python -m pytest tests/ -q          # 300 tests (172 Study 1 + 128 Study 2), no network
+python -m pytest tests/ -q          # 325 tests (166 Study 1 + 159 Study 2), no network
 ```
 
 Study 1's own suite can also be run with `python -m unittest discover -s tests`.
@@ -365,14 +465,19 @@ Study 1's own suite can also be run with `python -m unittest discover -s tests`.
 embedding indexes). The committed `docs/pandarag/*manifest*.json` files pin their identities
 (SHA-256, row counts, fingerprints) so the code can be tied to the data without the bulk.
 
+The `paper/` directory (IEEE Access manuscript in DOCX + PDF and its 250-dpi figures) is also
+git-ignored; rebuild it with `python3 paper/make_paper_figures.py && python3 paper/build_ieee_access_paper.py`.
+
 ## Limitations
 
 Study 1: single run per pipeline; EM/F1 are sensitive to verbosity; faithfulness is judged by an LLM;
 retrieval compute is reused; the adaptive confidence is an ordinal heuristic, not a probability.
 Study 2: pooled corpus rather than open-domain; 500 questions per dataset; model substitution;
-unpublished prompts; unvalidated evidence evaluator; reduced-sample ablations; single-machine latency.
-Details in [`docs/final_analysis.md`](docs/final_analysis.md) §9 and
-[`docs/pandarag/limitations.md`](docs/pandarag/limitations.md).
+unpublished prompts; unvalidated evidence evaluator; reduced-sample ablations; single-machine
+latency; PandaRAG's auxiliary EVB cost is higher than single-shot compression.
+Details in [`docs/final_analysis.md`](docs/final_analysis.md) §9,
+[`docs/pandarag/limitations.md`](docs/pandarag/limitations.md) and §11 of
+[`docs/pandarag/pandarag_v2_report.md`](docs/pandarag/pandarag_v2_report.md).
 
 ## License
 
